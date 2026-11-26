@@ -631,7 +631,7 @@ export function buildVoiceoverDeliveryInstructions({
   const copyPlan = getVoiceoverCopyBatchPlan(durationLabel, scriptText);
   const sceneDoneNote =
     totalSceneBatches > 1
-      ? `ONLY AFTER generating Batch ${totalSceneBatches} of ${totalSceneBatches}`
+      ? `ONLY AFTER Batch ${totalSceneBatches} of ${totalSceneBatches} is finished, in its OWN NEW reply (never in the same reply as a scene batch, so no reply runs past your length limit; if you cannot tell, end the scene reply with "Say VOICEOVER for the voiceover script." and write it only when I say so)`
       : 'RIGHT AFTER outputting the complete scene code';
   const toneHint = String(tone || '').trim() || 'matching the story mood and pacing';
 
@@ -887,7 +887,12 @@ HOW TO STRUCTURE THE 3 BATCHES:
 
 INTERACTIVE DELIVERY RULE (3 BATCHES TOTAL):
 - ${custom ? `FIRST STEP — ASK FOR THE REFERENCE IMAGE: Do NOT generate Batch 1 yet! Right now, ask me to upload/attach my **reference character image** (plus any quick outfit/cast notes). Once I reply with my image, output **Batch 1 of 3** as downloadable \`scene-batch-1-of-3.txt\` starting with \`// === ANIMATO BATCH 1 OF 3 ===\`.` : `Right now, output ONLY **Batch 1 of 3** as a downloadable TXT file (\`scene-batch-1-of-3.txt\`) containing ONLY pure executable JavaScript starting with \`// === ANIMATO BATCH 1 OF 3 ===\`. Stay comfortably inside ONE code block!`}
-- Do NOT stop and do NOT wait for me to say NEXT. As soon as Batch 1 is written, write Batch 2, then Batch 3, in the same reply, one after the other. Each batch is its own separate code block (or its own file), with a one-line label above it ("Batch 1 of 3", "Batch 2 of 3"...). Only if your reply is cut off by your own length limit, I will say "continue": then carry on with the very next batch, never repeating one.
+- Do NOT stop and do NOT wait for me to say NEXT while there is room. As soon as Batch 1 is written, write Batch 2, then Batch 3, one after the other. Each batch is its own separate code block (or its own file), with a one-line label above it ("Batch 1 of 3", "Batch 2 of 3"...).
+- ROOM RULE (a batch cut off halfway breaks the whole film): never START a batch unless you are sure the WHOLE batch fits in what is left of this reply. If you have already written about 2 batches, or this reply is already long, finish the batch you are on, then end the reply with exactly this one line: \`Batch K of ${plan.totalBatches} done. Say NEXT.\` A finished batch followed by a pause is fine; a cut-off batch is not. When I say NEXT (or "continue"), write only the next batch.
+- KEEP EVERY BATCH THE SAME SIZE: Batch ${plan.totalBatches} must be no longer than Batch 1. Stop as soon as the running SUM(d) reaches the target. No epilogue, no summary, no extra beats after the tally comment.
+- If your own length limit cuts you off anyway, I will say "continue": start a NEW code block with the same batch line (\`// === ANIMATO BATCH K OF ${plan.totalBatches} ===\`), then carry on from the very next whole beat. Never repeat a beat and never restart the batch.
+- NEVER put the voiceover script, voice recommendations or any other text in the same reply as a scene batch. They come in their own reply (see the final voiceover step).
+- Keep going until all ${plan.totalBatches} batches (**${plan.totalSec}s total = ${plan.minutes} full minutes**) are complete (Animato auto-orders the numbered batch files and also still supports legacy 12-batch files uploaded together, even out of order).
 - Keep going until all 3 batches (**${plan.totalSec}s total = ${plan.minutes} full minutes**) are complete (Animato auto-orders 3-batch files and also still supports legacy 12-batch files uploaded together, even out of order).
 
 ${voiceoverStep}`;
